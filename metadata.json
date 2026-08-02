@@ -1,0 +1,8 @@
+{
+  "name": "השוברים שלי",
+  "description": "A responsive SPA for tracking vouchers and lent items, connected to Google Sheets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
