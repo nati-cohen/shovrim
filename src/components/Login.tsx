@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { apiCall } from '../lib/shared';
+import { apiCall, setAuthSession } from '../lib/shared';
 import { Mail, KeyRound, Loader2, AlertCircle, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
 
@@ -26,7 +26,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       } else {
         setError(res.error || 'שגיאה בבקשת קוד האימות');
       }
-    } catch (err: any) {
+    } catch {
       setError('שגיאת תקשורת. וודא שהסקריפט מוגדר נכון.');
     } finally {
       setLoading(false);
@@ -39,16 +39,15 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await apiCall({ action: 'verifyOTP', email, otp });
+      const res = await apiCall({ action: 'verifyOTP', email, otp: otp.trim() });
       if (res.success) {
-        // Save auth token for 60 days
-        const expiry = Date.now() + 60 * 24 * 60 * 60 * 1000;
-        localStorage.setItem('auth_expiry', expiry.toString());
+        // Save session token & expiry for 60 days
+        setAuthSession(res.token || '', 60);
         onLoginSuccess();
       } else {
         setError(res.error || 'קוד שגוי');
       }
-    } catch (err: any) {
+    } catch {
       setError('שגיאת תקשורת');
     } finally {
       setLoading(false);
@@ -57,7 +56,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 p-8"
@@ -107,6 +106,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
             <div>
               <input
                 type="text"
+                inputMode="numeric"
                 required
                 dir="ltr"
                 placeholder="123456"
